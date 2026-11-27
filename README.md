@@ -2,8 +2,6 @@
 
 반도체 후공정 비전 검사 장비의 데이터를 수집하고, LOT 단위 품질을 판정하며, 운영 현황과 AI 분석 결과를 한곳에서 확인하는 스마트 팩토리 프로젝트입니다. 로컬 공장 환경에서 장비 이벤트부터 웹 대시보드와 AI 질의응답까지 이어지는 데이터 흐름을 구현했습니다.
 
-> 캡스톤디자인 프로젝트 · W-38조
-
 ## 🎬 데모 영상
 
 [![YouTube Demo](https://img.shields.io/badge/YouTube-Demo-red?style=flat&logo=youtube)](https://youtu.be/c47GDe8GNIs)
