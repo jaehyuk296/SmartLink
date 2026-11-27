@@ -1,0 +1,41 @@
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>if "Windows_NT" == "Windows_NT" setlocal
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>set DIRNAME=C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend\ 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>if "C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend\" == "" set DIRNAME=. 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>set APP_BASE_NAME=gradlew 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>set APP_HOME=C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend\ 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>for %i in ("C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend\") do set APP_HOME=%~fi 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>set APP_HOME=C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend\ 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m" 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>if defined JAVA_HOME goto findJavaFromJavaHome 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>set JAVA_HOME=C:\Program Files\Java\jdk-24 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>set JAVA_EXE=C:\Program Files\Java\jdk-24/bin/java.exe 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>if exist "C:\Program Files\Java\jdk-24/bin/java.exe" goto execute 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>"C:\Program Files\Java\jdk-24/bin/java.exe" "-Xmx64m" "-Xms64m"   "-Dorg.gradle.appname=gradlew" -jar "C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend\\gradle\wrapper\gradle-wrapper.jar" bootRun 
+Starting a Gradle Daemon, 1 incompatible and 3 stopped Daemons could not be reused, use --status for details
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>if 1 EQU 0 goto mainEnd 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>rem Set variable GRADLE_EXIT_CONSOLE if you need the _script_ return code instead of 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>rem the _cmd.exe /c_ return code! 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>set EXIT_CODE=1 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>if 1 EQU 0 set EXIT_CODE=1 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>if not "" == "" exit 1 
+
+C:\Users\User\Desktop\web-capstone-ds -local-factory\Web-Backend>exit /b 1 

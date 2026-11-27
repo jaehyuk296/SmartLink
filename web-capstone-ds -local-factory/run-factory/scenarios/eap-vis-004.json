@@ -1,0 +1,30 @@
+{
+  "_purpose": "DS-VIS-004 단독 실행용 시나리오 (STOP_CRITICAL)",
+  "_note": "multi_equipment_4x.json에서 DS-VIS-004 항목만 추출. eap-vis-004 컨테이너 전용.",
+  "scenario_id": "SINGLE-004",
+  "scenario_name": "비전 #4 단독 — 카메라 타임아웃 STOP",
+  "duration_sec": 600,
+  "concurrent_alarms": false,
+  "equipments": [
+    {
+      "equipment_id": "DS-VIS-004",
+      "display_name": "비전 #4 (정지)",
+      "site": "Carsem-A",
+      "scenario": "STOP_CRITICAL",
+      "scenario_desc": "CAM_TIMEOUT_ERR 발생으로 STOP. CRITICAL 알람 + Will 메시지 시뮬레이션.",
+      "mock_sequence": [
+        "11_alarm_cam_timeout",
+        "17_alarm_eap_disconnected"
+      ],
+      "tile_color_hint": "RED"
+    }
+  ],
+  "validation_criteria": {
+    "expected_topic_count": 1,
+    "expected_simultaneous_tiles": 1,
+    "expected_alarm_levels": ["CRITICAL"],
+    "expected_status_distribution": {
+      "STOP": 1
+    }
+  }
+}

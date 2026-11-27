@@ -1,0 +1,30 @@
+{
+  "_purpose": "DS-VIS-003 단독 실행용 시나리오 (대기 / IDLE)",
+  "_note": "multi_equipment_4x.json에서 DS-VIS-003 항목만 추출. eap-vis-003 컨테이너 전용.",
+  "scenario_id": "SINGLE-003",
+  "scenario_name": "비전 #3 단독 — 대기 (IDLE)",
+  "duration_sec": 600,
+  "concurrent_alarms": false,
+  "equipments": [
+    {
+      "equipment_id": "DS-VIS-003",
+      "display_name": "비전 #3 (대기)",
+      "site": "Carsem-A",
+      "scenario": "IDLE",
+      "scenario_desc": "직전 LOT 정상 완료 후 IDLE 상태. 다음 LOT 투입 대기.",
+      "mock_sequence": [
+        "01_heartbeat",
+        "03_status_idle"
+      ],
+      "tile_color_hint": "GRAY"
+    }
+  ],
+  "validation_criteria": {
+    "expected_topic_count": 1,
+    "expected_simultaneous_tiles": 1,
+    "expected_alarm_levels": [],
+    "expected_status_distribution": {
+      "IDLE": 1
+    }
+  }
+}

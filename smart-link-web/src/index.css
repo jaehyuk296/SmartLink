@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: oklch(0.98 0.002 250); 
+    --foreground: oklch(0.28 0.01 250);
+
+    /* 2. 카드 & 팝업: 배경보다 살짝 밝게 띄워서 구분감 확보 (완전 흰색은 지양) */
+    --card: oklch(0.995 0.001 250);
+    --card-foreground: oklch(0.28 0.01 250);
+    --popover: oklch(0.995 0.001 250);
+    --popover-foreground: oklch(0.28 0.01 250);
+
+    /* 3. 포인트(Primary): 튀지 않는 묵직하고 신뢰감 있는 딥 슬레이트 그레이 */
+    --primary: oklch(0.35 0.02 250);
+    --primary-foreground: oklch(0.98 0.002 250);
+
+    /* 4. 보조 & 비활성 영역: 눈에 띄지 않게 차분히 가라앉힘 */
+    --secondary: oklch(0.94 0.008 250);
+    --secondary-foreground: oklch(0.35 0.02 250);
+    --muted: oklch(0.95 0.005 250);
+    --muted-foreground: oklch(0.55 0.01 250);
+    --accent: oklch(0.94 0.008 250);
+    --accent-foreground: oklch(0.28 0.01 250);
+
+    /* 5. 경고/에러: 눈을 찌르는 빨간색 대신, 부드러운 코랄 빛이 도는 경고색 */
+    --destructive: oklch(0.63 0.15 25);
+    --destructive-foreground: oklch(0.98 0 0);
+
+    /* 6. 테두리 및 입력창: 너무 진하지 않게 아주 연한 회색으로 경계만 표시 */
+    --border: oklch(0.88 0.01 250);
+    --input: oklch(0.88 0.01 250);
+    --ring: oklch(0.75 0.01 250);
+
+    /* 7. 차트: 데이터 가독성을 높이기 위해 채도를 약간 낮춘 파스텔 톤 */
+    --chart-1: oklch(0.65 0.1 250);
+    --chart-2: oklch(0.65 0.08 180);
+    --chart-3: oklch(0.7 0.1 300);
+    --chart-4: oklch(0.75 0.1 70);
+    --chart-5: oklch(0.8 0.1 40);
+
+    --radius: 0.5rem; /* 둥글기도 대시보드에 맞게 살짝 단정하게 깎았습니다 */
+
+    /* 8. 사이드바: 메인 배경과 자연스럽게 어우러지는 톤 */
+    --sidebar: oklch(0.96 0.005 250);
+    --sidebar-foreground: oklch(0.28 0.01 250);
+    --sidebar-primary: oklch(0.35 0.02 250);
+    --sidebar-primary-foreground: oklch(0.98 0.002 250);
+    --sidebar-accent: oklch(0.92 0.01 250);
+    --sidebar-accent-foreground: oklch(0.28 0.01 250);
+    --sidebar-border: oklch(0.88 0.01 250);
+    --sidebar-ring: oklch(0.75 0.01 250);
+}
+
+.dark {
+  /* 극강의 눈 편안함: 칠흑색을 배제하고 무광의 부드러운 징크(아연) 톤 적용 */
+  --background: #18181B;         
+  --foreground: #D4D4D8;         
+
+  /* 배경과 아주 부드럽게 이어지는 카드/팝업 */
+  --card: #27272A;               
+  --card-foreground: #D4D4D8;
+  --popover: #27272A;
+  --popover-foreground: #D4D4D8;
+
+  /* 포인트 컬러: 눈부신 흰색 대신 차분한 연회색 */
+  --primary: #E4E4E7;            
+  --primary-foreground: #18181B; 
+
+  /* 보조/비활성: 배경과 튀지 않게 한 톤만 밝게 설정 */
+  --secondary: #3F3F46;
+  --secondary-foreground: #E4E4E7;
+  --muted: #3F3F46;
+  --muted-foreground: #A1A1AA;   
+
+  /* 호버링 효과도 아주 은은하게 */
+  --accent: #3F3F46;
+  --accent-foreground: #F4F4F5;
+
+  /* 경고색: 눈을 찌르지 않도록 채도를 확 낮춘 벽돌색 */
+  --destructive: #B91C1C;        
+  --border: #3F3F46;             
+  --input: #3F3F46;
+  --ring: #52525B;               
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden; /* 브라우저 자체의 스크롤바 생성 원천 차단 */
+}
+
+/* 커스텀 스크롤바 (Mac 스타일의 얇고 둥근 디자인) */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;  /* 세로 스크롤바 굵기 */
+  height: 6px; /* 가로 스크롤바 굵기 */
+}
+
+/* 스크롤바 뒷 배경 (트랙) */
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent; /* 배경을 투명하게 두어 앱처럼 보이게 함 */
+}
+
+/* 움직이는 스크롤바 막대 (썸) */
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #3F3F46; /* 기존 설정한 --muted 색상과 동일한 차분한 징크톤 */
+  border-radius: 10px; /* 위아래를 동그랗게 */
+}
+
+/* 막대에 마우스를 올렸을 때 (호버) */
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #52525B; /* 살짝 더 밝아지도록 포인트를 줌 */
+}
+
+/* (선택) 파이어폭스 브라우저 지원용 */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #3F3F46 transparent;
+}
+
+@media print {
+  /* 1. A4 세로 규격 강제 지정 및 기본 여백 완벽 제거 */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  
+  /* 2. 바디 여백 제거 및 배경색 강제 인쇄(크롬/에지 필수) */
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html,
+  body,
+  #root {
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .app-content,
+  .app-content-inner,
+  .report-page,
+  .report-print-area {
+    display: block !important;
+    width: 210mm !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .app-shell > :not(.app-main),
+  .app-main > :not(.app-content),
+  .app-content-inner > :not(.report-page),
+  .report-page > :not(.report-print-area) {
+    display: none !important;
+  }
+
+  .report-page {
+    animation: none !important;
+  }
+
+  .report-page-sheet {
+    display: flex !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    height: calc(297mm - 0.5mm) !important;
+    min-height: calc(297mm - 0.5mm) !important;
+    max-height: calc(297mm - 0.5mm) !important;
+    margin: 0 !important;
+    padding: 12mm !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  .report-page-sheet + .report-page-sheet {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  .report-print-area > :last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  /* 3. 스크롤바 숨기기 (가끔 미리보기에 스크롤바가 찍히는 현상 방지) */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}

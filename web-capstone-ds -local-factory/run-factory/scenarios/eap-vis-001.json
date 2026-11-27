@@ -1,0 +1,33 @@
+{
+  "_purpose": "DS-VIS-001 단독 실행용 시나리오 (정상 양산)",
+  "_note": "multi_equipment_4x.json에서 DS-VIS-001 항목만 추출. eap-vis-001 컨테이너 전용.",
+  "scenario_id": "SINGLE-001",
+  "scenario_name": "비전 #1 단독 — 정상 양산",
+  "duration_sec": 600,
+  "concurrent_alarms": false,
+  "equipments": [
+    {
+      "equipment_id": "DS-VIS-001",
+      "display_name": "비전 #1 (정상 양산)",
+      "site": "Carsem-A",
+      "scenario": "RUN_NORMAL",
+      "scenario_desc": "Carsem_3X3 정상 양산. 96.2% 수율 유지.",
+      "mock_sequence": [
+        "01_heartbeat",
+        "02_status_run",
+        "04_inspection_pass",
+        "09_lot_end_normal",
+        "23_oracle_normal"
+      ],
+      "tile_color_hint": "GREEN"
+    }
+  ],
+  "validation_criteria": {
+    "expected_topic_count": 1,
+    "expected_simultaneous_tiles": 1,
+    "expected_alarm_levels": ["INFO"],
+    "expected_status_distribution": {
+      "RUN": 1
+    }
+  }
+}

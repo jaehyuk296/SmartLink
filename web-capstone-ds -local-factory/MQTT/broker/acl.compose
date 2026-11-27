@@ -1,0 +1,41 @@
+# Compose-local ACL.
+# eap_scenario is intentionally broader so the single EAP_VM process can
+# publish the multi-equipment DS-Document scenario without service code changes.
+
+user mes_server
+topic readwrite ds/#
+
+user eap_scenario
+topic write ds/#
+topic read  ds/+/control
+
+user eap_vis_001
+topic write ds/DS-VIS-001/#
+topic read  ds/DS-VIS-001/control
+
+user eap_vis_002
+topic write ds/DS-VIS-002/#
+topic read  ds/DS-VIS-002/control
+
+user eap_vis_003
+topic write ds/DS-VIS-003/#
+topic read  ds/DS-VIS-003/control
+
+user eap_vis_004
+topic write ds/DS-VIS-004/#
+topic read  ds/DS-VIS-004/control
+
+user oracle_server
+topic write ds/+/oracle
+topic read  ds/+/lot
+topic read  ds/+/result
+topic read  ds/+/alarm
+topic read  ds/+/recipe
+topic read  ds/+/status
+
+user mobile_app
+topic write ds/+/control
+topic read  ds/#
+
+user historian
+topic read ds/#

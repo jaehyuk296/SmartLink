@@ -1,0 +1,302 @@
+name: ds-factory
+
+# ─────────────────────────────────────────────────────────────────────────────
+# DS Factory compose — run-factory/ 디렉터리 기준 실행.
+# 루트의 docker-compose.local.yml과 독립적으로 동작하며,
+# EAP 4대를 개별 컨테이너로 분리해 각각 on/off 제어가 가능합니다.
+#
+# 사용법: ../run-factory/factory.sh <command>   (factory.sh이 -f 경로를 처리)
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ─── MQTT ─────────────────────────────────────────────────────────────────
+
+  mqtt-passwd-init:
+    image: eclipse-mosquitto:2
+    env_file:
+      - ../MQTT/broker/.env
+    volumes:
+      - mqtt_auth:/mosquitto/auth
+      - ../MQTT/broker/acl.compose:/mosquitto/init/acl:ro
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+        rm -f /mosquitto/auth/passwd
+        mosquitto_passwd -b -c /mosquitto/auth/passwd eap_scenario testpass123
+        mosquitto_passwd -b /mosquitto/auth/passwd eap_vis_001 "$$MQTT_PASS_EAP_VIS_001"
+        mosquitto_passwd -b /mosquitto/auth/passwd eap_vis_002 "$$MQTT_PASS_EAP_VIS_002"
+        mosquitto_passwd -b /mosquitto/auth/passwd eap_vis_003 "$$MQTT_PASS_EAP_VIS_003"
+        mosquitto_passwd -b /mosquitto/auth/passwd eap_vis_004 "$$MQTT_PASS_EAP_VIS_004"
+        mosquitto_passwd -b /mosquitto/auth/passwd mes_server  "$$MQTT_PASS_MES_SERVER"
+        mosquitto_passwd -b /mosquitto/auth/passwd oracle_server "$$MQTT_PASS_ORACLE_SERVER"
+        mosquitto_passwd -b /mosquitto/auth/passwd mobile_app  "$$MQTT_PASS_MOBILE_APP"
+        mosquitto_passwd -b /mosquitto/auth/passwd historian   "$$MQTT_PASS_HISTORIAN"
+        cp /mosquitto/init/acl /mosquitto/auth/acl
+        chown mosquitto:mosquitto /mosquitto/auth/passwd /mosquitto/auth/acl
+        chmod 0600 /mosquitto/auth/passwd /mosquitto/auth/acl
+    restart: "no"
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    depends_on:
+      mqtt-passwd-init:
+        condition: service_completed_successfully
+    ports:
+      - "1883:1883"
+    environment:
+      MQTT_HEALTH_PASSWORD: testpass123
+    volumes:
+      - ../MQTT/broker/mosquitto.compose.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt_auth:/mosquitto/auth:ro
+      - mqtt_data:/mosquitto/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mosquitto_pub -h localhost -p 1883 -u mes_server -P \"$${MQTT_HEALTH_PASSWORD}\" -t ds/health/mqtt -m ok -q 0"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  # ─── Databases ────────────────────────────────────────────────────────────
+
+  historian-db:
+    image: timescale/timescaledb:latest-pg16
+    ports:
+      - "127.0.0.1:5434:5432"
+    environment:
+      POSTGRES_DB: ds_historian
+      POSTGRES_USER: historian
+      POSTGRES_PASSWORD: ${HISTORIAN_TSDB_PASSWORD:-historian_dev}
+    volumes:
+      - historian_db_data:/var/lib/postgresql/data
+      - ../Historian/src/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U historian -d ds_historian"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  oracle-db:
+    image: timescale/timescaledb:latest-pg16
+    ports:
+      - "127.0.0.1:5435:5432"
+    environment:
+      POSTGRES_DB: oracle
+      POSTGRES_USER: oracle
+      POSTGRES_PASSWORD: ${ORACLE_DB_PASSWORD:-oracle_secret}
+    volumes:
+      - oracle_db_data:/var/lib/postgresql/data
+      - ../Oracle/sql/01_create_rule_tables.sql:/docker-entrypoint-initdb.d/01_create_rule_tables.sql:ro
+      - ../Oracle/sql/02_seed_default_thresholds.sql:/docker-entrypoint-initdb.d/02_seed_default_thresholds.sql:ro
+      - ../Oracle/sql/03_create_judgment_table.sql:/docker-entrypoint-initdb.d/03_create_judgment_table.sql:ro
+      - ../Oracle/sql/07_create_local_user_replica.sql:/docker-entrypoint-initdb.d/07_create_local_user_replica.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oracle -d oracle"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  # ─── Consumers ────────────────────────────────────────────────────────────
+
+  historian:
+    build:
+      context: ../Historian
+    env_file:
+      - ../Historian/.env
+    environment:
+      MQTT_BROKER_URL: mqtt://mqtt:1883
+      MQTT_USERNAME: historian
+      MQTT_PASSWORD: testpass123
+      MQTT_CLIENT_ID: ds_historian_factory
+      TSDB_HOST: historian-db
+      TSDB_PORT: 5432
+      TSDB_DATABASE: ds_historian
+      TSDB_USER: historian
+      TSDB_PASSWORD: ${HISTORIAN_TSDB_PASSWORD:-historian_dev}
+      LOG_LEVEL: debug
+    depends_on:
+      mqtt:
+        condition: service_healthy
+      historian-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  oracle:
+    build:
+      context: ../Oracle
+    env_file:
+      - ../Oracle/.env
+    environment:
+      MQTT_BROKER_HOST: mqtt
+      MQTT_BROKER_PORT: 1883
+      MQTT_USERNAME: oracle_server
+      MQTT_PASSWORD: testpass123
+      ORACLE_DB_HOST: oracle-db
+      ORACLE_DB_PORT: 5432
+      ORACLE_DB_NAME: oracle
+      ORACLE_DB_USER: oracle
+      ORACLE_DB_PASSWORD: ${ORACLE_DB_PASSWORD:-oracle_secret}
+      HISTORIAN_DB_HOST: historian-db
+      HISTORIAN_DB_PORT: 5432
+      HISTORIAN_DB_NAME: ds_historian
+      HISTORIAN_DB_USER: historian
+      HISTORIAN_DB_PASSWORD: ${HISTORIAN_TSDB_PASSWORD:-historian_dev}
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+    depends_on:
+      mqtt:
+        condition: service_healthy
+      historian-db:
+        condition: service_healthy
+      oracle-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ─── Dispatcher ───────────────────────────────────────────────────────────
+
+  dispatcher:
+    build:
+      context: ../dispatcher/dispatcher
+    env_file:
+      - ../dispatcher/dispatcher/.env
+    environment:
+      DB_HOST: historian-db
+      DB_PORT: 5432
+      DB_NAME: ds_historian
+      DB_USER: historian
+      DB_PASSWORD: ${HISTORIAN_TSDB_PASSWORD:-historian_dev}
+      AUTH_SYNC_ENABLED: ${AUTH_SYNC_ENABLED:-false}
+      DEAD_LETTER_PATH: /app/state/dead_letter.jsonl
+      SENT_LOTS_PATH: /app/state/sent_lots.jsonl
+      LOG_LEVEL: debug
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - dispatcher_state:/app/state
+    depends_on:
+      historian-db:
+        condition: service_healthy
+      historian:
+        condition: service_started
+    restart: unless-stopped
+
+  # ─── MES ──────────────────────────────────────────────────────────────────
+
+  mes:
+    build:
+      context: ../MES/mes-server
+    command:
+      - --Mqtt:Host=mqtt
+      - --Mqtt:Port=1883
+      - --Mqtt:Username=mes_server
+      - --Mqtt:Password=testpass123
+      - --ScenarioPath=/data/eap_mock_data/scenarios/multi_equipment_4x.json
+    volumes:
+      - ../DS-Document/EAP_mock_data:/data/eap_mock_data:ro
+    depends_on:
+      mqtt:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ─── EAP (개별 컨테이너) ──────────────────────────────────────────────────
+  # profiles: [eap]          → factory.sh up / down 시 전체 제어
+  # profiles: [eap-vis-001]  → factory.sh eap start/stop 001 로 개별 제어
+  # 두 프로파일 모두 지정하여 전체/개별 제어를 모두 지원합니다.
+
+  eap-vis-001:
+    build:
+      context: ../EAP_VM
+    command:
+      - --Eap:Broker:Host=mqtt
+      - --Eap:Broker:Port=1883
+      - --Eap:Broker:Username=eap_vis_001
+      - --Eap:Broker:Password=testpass123
+      - --Eap:Paths:MockDataDir=/data/eap_mock_data
+      - --Eap:Paths:ScenarioFile=/data/scenarios/eap-vis-001.json
+      - --Eap:RunMode=Scenario
+    volumes:
+      - ../DS-Document/EAP_mock_data:/data/eap_mock_data:ro
+      - ./scenarios:/data/scenarios:ro
+    depends_on:
+      mqtt:
+        condition: service_healthy
+    profiles: [eap, eap-vis-001]
+    restart: unless-stopped
+
+  eap-vis-002:
+    build:
+      context: ../EAP_VM
+    command:
+      - --Eap:Broker:Host=mqtt
+      - --Eap:Broker:Port=1883
+      - --Eap:Broker:Username=eap_vis_002
+      - --Eap:Broker:Password=testpass123
+      - --Eap:Paths:MockDataDir=/data/eap_mock_data
+      - --Eap:Paths:ScenarioFile=/data/scenarios/eap-vis-002.json
+      - --Eap:RunMode=Scenario
+    volumes:
+      - ../DS-Document/EAP_mock_data:/data/eap_mock_data:ro
+      - ./scenarios:/data/scenarios:ro
+    depends_on:
+      mqtt:
+        condition: service_healthy
+    profiles: [eap, eap-vis-002]
+    restart: unless-stopped
+
+  eap-vis-003:
+    build:
+      context: ../EAP_VM
+    command:
+      - --Eap:Broker:Host=mqtt
+      - --Eap:Broker:Port=1883
+      - --Eap:Broker:Username=eap_vis_003
+      - --Eap:Broker:Password=testpass123
+      - --Eap:Paths:MockDataDir=/data/eap_mock_data
+      - --Eap:Paths:ScenarioFile=/data/scenarios/eap-vis-003.json
+      - --Eap:RunMode=Scenario
+    volumes:
+      - ../DS-Document/EAP_mock_data:/data/eap_mock_data:ro
+      - ./scenarios:/data/scenarios:ro
+    depends_on:
+      mqtt:
+        condition: service_healthy
+    profiles: [eap, eap-vis-003]
+    restart: unless-stopped
+
+  eap-vis-004:
+    build:
+      context: ../EAP_VM
+    command:
+      - --Eap:Broker:Host=mqtt
+      - --Eap:Broker:Port=1883
+      - --Eap:Broker:Username=eap_vis_004
+      - --Eap:Broker:Password=testpass123
+      - --Eap:Paths:MockDataDir=/data/eap_mock_data
+      - --Eap:Paths:ScenarioFile=/data/scenarios/eap-vis-004.json
+      - --Eap:RunMode=Scenario
+    volumes:
+      - ../DS-Document/EAP_mock_data:/data/eap_mock_data:ro
+      - ./scenarios:/data/scenarios:ro
+    depends_on:
+      mqtt:
+        condition: service_healthy
+    profiles: [eap, eap-vis-004]
+    restart: unless-stopped
+
+volumes:
+  mqtt_auth:
+  mqtt_data:
+  historian_db_data:
+  oracle_db_data:
+  dispatcher_state:

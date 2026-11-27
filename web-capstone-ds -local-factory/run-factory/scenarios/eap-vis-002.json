@@ -1,0 +1,34 @@
+{
+  "_purpose": "DS-VIS-002 단독 실행용 시나리오 (Teaching 미완성 / RUN_DEGRADED)",
+  "_note": "multi_equipment_4x.json에서 DS-VIS-002 항목만 추출. eap-vis-002 컨테이너 전용.",
+  "scenario_id": "SINGLE-002",
+  "scenario_name": "비전 #2 단독 — Teaching 미완성 (RUN_DEGRADED)",
+  "duration_sec": 600,
+  "concurrent_alarms": true,
+  "equipments": [
+    {
+      "equipment_id": "DS-VIS-002",
+      "display_name": "비전 #2 (Teaching 미완성)",
+      "site": "Carsem-A",
+      "scenario": "RUN_DEGRADED",
+      "scenario_desc": "Carsem_4X6 신규 레시피 투입 직후 SIDE ET=52 폭주. WARNING 알람 발행.",
+      "mock_sequence": [
+        "01_heartbeat",
+        "02_status_run",
+        "19_recipe_changed_new_4x6",
+        "05_inspection_fail_side_et52",
+        "15_alarm_side_vision_fail",
+        "24_oracle_warning"
+      ],
+      "tile_color_hint": "YELLOW"
+    }
+  ],
+  "validation_criteria": {
+    "expected_topic_count": 1,
+    "expected_simultaneous_tiles": 1,
+    "expected_alarm_levels": ["WARNING"],
+    "expected_status_distribution": {
+      "RUN": 1
+    }
+  }
+}
