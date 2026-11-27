@@ -19,6 +19,25 @@
 - **AI 기반 질의응답 및 보고서**: 비식별화된 검사 데이터를 AI 서버로 전달하고, RAG 기반 질의응답과 자동 일간·주간 보고서 생성을 지원합니다.
 - **로컬 공장 시뮬레이션**: 서로 다른 상태의 EAP 장비 4대를 Docker Compose로 실행해 정상, 경고, 대기, 치명 알람 시나리오를 재현합니다.
 
+## 주요 화면
+
+| 모바일 통합 대시보드 | 품질 분석 |
+|---|---|
+| <img width="201" height="384" alt="image" src="https://github.com/user-attachments/assets/ee9f6bb4-a851-4261-8853-a741abc2ddef" />|<img width="201" height="384" alt="image" src="https://github.com/user-attachments/assets/79d5fe52-e379-400a-9b73-49c986be321d" />
+
+
+| 불합격 알람 | 자동 생성 리포트 |
+|---|---|
+| <img width="201" height="384" alt="image" src="https://github.com/user-attachments/assets/7d6cd8f9-ee07-4e06-bebd-6ee1fb9687fd" />|<img width="201" height="384" alt="image" src="https://github.com/user-attachments/assets/5c87e4c9-204e-494d-a83e-9dfa59ebd6fe" />
+
+| 웹 통합 대시보드 |
+|---|
+| <img width="567" height="319" alt="image" src="https://github.com/user-attachments/assets/962d2827-a5f7-43ad-b2a1-2e6a3a9f20c6" />
+|<img width="567" height="319" alt="image" src="https://github.com/user-attachments/assets/69bd88c3-e528-4ed5-82f7-f3d8317b9de1" />
+|<img width="567" height="319" alt="image" src="https://github.com/user-attachments/assets/ea14c9d1-5ba3-4f13-88f5-84b285a2a55f" />
+
+
+
 ## 시스템 구성
 
 ```text
@@ -36,6 +55,11 @@ EAP 장비 시뮬레이터 4대
 
   웹 프런트엔드 ─ Spring Boot 백엔드 ─ 대시보드 / 리포트 / AI 질의
 ```
+
+<img width="567" height="371" alt="image" src="https://github.com/user-attachments/assets/5b8e962d-e29a-4409-b033-180c12cc5e9a" />
+<img width="567" height="280" alt="image" src="https://github.com/user-attachments/assets/aa790ce7-3874-49dd-a96a-671216f5b076" />
+
+
 
 ## 기술 스택
 
